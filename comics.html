@@ -237,39 +237,48 @@
     });
 
     function renderUserComics() {
-      const saved = JSON.parse(localStorage.getItem('comics') || '[]');
-      saved.forEach(comic => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.dataset.status = comic.status;
-        card.dataset.views = comic.views;
-        card.dataset.date = comic.date;
-        card.dataset.title = comic.title;
-        card.dataset.author = comic.author;
+  const saved = JSON.parse(localStorage.getItem('comics') || '[]');
+  saved.forEach(comic => {
+    const card = document.createElement('div');
+    card.className = 'card card-clickable';
+    card.dataset.id = comic.id;
+    card.dataset.status = comic.status;
+    card.dataset.views = comic.views;
+    card.dataset.date = comic.date;
+    card.dataset.title = comic.title;
+    card.dataset.author = comic.author;
 
-        const coverHTML = comic.cover
-          ? `<img src="${comic.cover}" style="width: 100%; height: 100%; object-fit: cover;">`
-          : `<i class="fa-regular fa-image"></i>`;
+    const coverHTML = comic.cover
+      ? `<img src="${comic.cover}" style="width: 100%; height: 100%; object-fit: cover;">`
+      : `<i class="fa-regular fa-image"></i>`;
 
-        card.innerHTML = `
-          <div class="card-img">${coverHTML}</div>
-          <div class="card-body">
-            <h3>${comic.title}</h3>
-            <div class="author">Автор: ${comic.author}</div>
-            <div class="desc">${comic.description}</div>
-            <div class="card-stats">
-              <div class="stat-item"><i class="fa-regular fa-eye"></i> ${comic.views}</div>
-              <div class="stat-item"><i class="fa-regular fa-comment"></i> ${comic.comments}</div>
-              <div class="stat-item"><i class="fa-regular fa-bookmark"></i></div>
-            </div>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
+    card.innerHTML = `
+      <div class="card-img">${coverHTML}</div>
+      <div class="card-body">
+        <h3>${comic.title}</h3>
+        <div class="author">Автор: ${comic.author}</div>
+        <div class="desc">${comic.description}</div>
+        <div class="card-stats">
+          <div class="stat-item"><i class="fa-regular fa-eye"></i> ${comic.views}</div>
+          <div class="stat-item"><i class="fa-regular fa-comment"></i> ${comic.comments}</div>
+          <div class="stat-item"><i class="fa-regular fa-bookmark"></i></div>
+        </div>
+      </div>
+    `;
 
-      cards.length = 0;
-      cards.push(...grid.querySelectorAll('.card'));
-    }
+    // Переход на читалку по клику на карточку
+    card.addEventListener('click', (e) => {
+      // Не переходим, если кликнули по иконке закладки
+      if (e.target.closest('.stat-item:last-child')) return;
+      window.location.href = `reader.html?id=${encodeURIComponent(comic.id)}`;
+    });
+
+    grid.appendChild(card);
+  });
+
+  cards.length = 0;
+  cards.push(...grid.querySelectorAll('.card'));
+}
 
     function applyFilters() {
       let visibleCards = cards.filter(card => {

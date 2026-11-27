@@ -40,6 +40,7 @@ header {
   position: sticky;
   top: 0;
   z-index: 100;
+  gap: 16px;
 }
 
 .logo {
@@ -71,6 +72,7 @@ header {
   background-color: #f1f5f9;
   outline: none;
   font-size: 14px;
+  color: var(--text-main);
 }
 .search-bar input:focus {
   background-color: var(--bg-white);
@@ -206,6 +208,7 @@ main {
   align-items: center;
   justify-content: center;
   color: #94a3b8;
+  position: relative;
 }
 .card-img svg {
   width: 48px;
@@ -275,6 +278,7 @@ main {
   align-items: center;
   justify-content: center;
   color: #94a3b8;
+  overflow: hidden;
 }
 .update-info {
   flex: 1;
@@ -354,6 +358,8 @@ main {
   font-size: 14px;
   outline: none;
   transition: 0.2s;
+  background: var(--bg-white);
+  color: var(--text-main);
 }
 .form-control:focus {
   border-color: var(--primary);
@@ -452,6 +458,7 @@ textarea.form-control {
   justify-content: center;
   color: #94a3b8;
   margin-bottom: 16px;
+  overflow: hidden;
 }
 .preview-title {
   font-weight: 600;
@@ -1081,6 +1088,7 @@ textarea.form-control {
   border-radius: var(--radius-lg);
   padding: 24px;
   margin-bottom: 24px;
+  position: relative;
 }
 .profile-avatar-large {
   width: 80px;
@@ -1116,6 +1124,10 @@ textarea.form-control {
   font-weight: 700;
   color: var(--text-main);
 }
+.profile-edit-btn {
+  margin-left: auto;
+  align-self: flex-start;
+}
 
 /* Ошибки в форме */
 .form-error {
@@ -1130,4 +1142,367 @@ textarea.form-control {
 }
 .form-error.visible {
   display: block;
+}
+
+/* ============================================
+   ДОПОЛНЕНИЯ ДЛЯ НОВЫХ ФУНКЦИЙ
+   ============================================ */
+
+/* --- Читалка (reader.html) --- */
+.reader-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-muted);
+  text-decoration: none;
+  margin-bottom: 20px;
+}
+.reader-back:hover { color: var(--primary); }
+
+.reader-meta {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 28px;
+  margin-bottom: 32px;
+  align-items: start;
+}
+.reader-cover {
+  height: 320px;
+  background: #e2e8f0;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  overflow: hidden;
+}
+.reader-cover i { font-size: 56px; }
+.reader-info h1 { line-height: 1.2; }
+.reader-author, .reader-genre {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.reader-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 16px 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.reader-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-main);
+  white-space: pre-wrap;
+}
+
+.reader-pages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 40px;
+}
+.reader-page {
+  position: relative;
+  max-width: 800px;
+  width: 100%;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.reader-page img {
+  width: 100%;
+  display: block;
+}
+.reader-page-num {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.reader-end {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+.reader-end i { font-size: 32px; margin-bottom: 8px; display: block; }
+
+@media (max-width: 720px) {
+  .reader-meta { grid-template-columns: 1fr; }
+  .reader-cover { height: 220px; }
+}
+
+/* --- Кликабельные карточки --- */
+.card-clickable { cursor: pointer; }
+.card-clickable:hover h3 { color: var(--primary); }
+
+.card-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.95);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  opacity: 0;
+  transition: 0.2s;
+  z-index: 2;
+}
+.card:hover .card-remove { opacity: 1; }
+.card-remove:hover { background: #dc2626; transform: scale(1.05); }
+
+/* --- Модалка --- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+.modal {
+  background: var(--bg-white);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-header h3 { font-size: 18px; font-weight: 700; }
+.modal-close {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+}
+.modal-close:hover { color: var(--text-main); }
+.modal-body { padding: 20px 24px 4px; }
+.modal-body .form-group:last-child { margin-bottom: 16px; }
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  background: #f8fafc;
+}
+
+/* --- Кликабельные обновления на главной --- */
+.update-item-clickable { cursor: pointer; transition: background 0.2s; }
+.update-item-clickable:hover { background: #f8fafc; }
+
+/* --- Адаптив для профиля --- */
+@media (max-width: 600px) {
+  .profile-header { flex-wrap: wrap; }
+  .profile-edit-btn { margin-left: 0; }
+}
+
+/* ============================================
+   ТЁМНАЯ ТЕМА
+   ============================================ */
+
+[data-theme="dark"] {
+  --primary: #60a5fa;
+  --primary-hover: #3b82f6;
+  --bg-body: #0f172a;
+  --bg-white: #1e293b;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --sidebar-active: #1e3a5f;
+  --sidebar-active-text: #60a5fa;
+}
+
+/* Плавный переход при смене темы */
+body,
+header,
+.sidebar,
+.card,
+.nav-item,
+.form-control,
+.search-bar input,
+.update-list,
+.update-item,
+.preview-card,
+.auth-card,
+.modal,
+.profile-header,
+.profile-lock,
+.info-box,
+.auth-tabs,
+.auth-tab,
+.modal-actions,
+.filter-btn,
+.sort-select,
+.btn-outline {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+[data-theme="dark"] .search-bar input {
+  background-color: #0f172a;
+}
+[data-theme="dark"] .search-bar input:focus {
+  background-color: #1e293b;
+}
+[data-theme="dark"] .nav-item:hover {
+  background-color: #0f172a;
+}
+[data-theme="dark"] .card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+[data-theme="dark"] .card-img,
+[data-theme="dark"] .reader-cover,
+[data-theme="dark"] .preview-img,
+[data-theme="dark"] .update-thumb,
+[data-theme="dark"] .page-item {
+  background-color: #334155;
+}
+[data-theme="dark"] .btn-outline {
+  color: var(--text-main);
+}
+[data-theme="dark"] .btn-outline:hover {
+  background-color: #334155;
+}
+[data-theme="dark"] .modal-actions {
+  background: #0f172a;
+}
+[data-theme="dark"] .auth-tabs {
+  background: #0f172a;
+}
+[data-theme="dark"] .auth-tab.active {
+  background: var(--bg-white);
+  color: var(--text-main);
+}
+[data-theme="dark"] .filter-btn {
+  background: var(--bg-white);
+  color: var(--text-main);
+}
+[data-theme="dark"] .filter-btn.active {
+  background: var(--primary);
+  color: #0f172a;
+}
+[data-theme="dark"] .sort-select {
+  background: var(--bg-white);
+  color: var(--text-main);
+}
+[data-theme="dark"] .form-control:focus {
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+}
+[data-theme="dark"] .btn-logout {
+  color: var(--text-main);
+}
+[data-theme="dark"] .btn-logout:hover {
+  background: #451a1a;
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+[data-theme="dark"] .info-box {
+  background: #1e3a5f;
+  border-color: #3b82f6;
+  color: #bfdbfe;
+}
+[data-theme="dark"] .reader-stats,
+[data-theme="dark"] .reader-end {
+  border-color: var(--border);
+}
+[data-theme="dark"] .upload-area:hover {
+  background-color: #0f172a;
+}
+[data-theme="dark"] .page-item.add-page:hover {
+  background: #0f172a;
+}
+[data-theme="dark"] .profile-icon-wrapper svg.main-icon {
+  color: #334155;
+}
+[data-theme="dark"] .profile-icon-wrapper svg.lock-icon {
+  border-color: var(--bg-white);
+}
+[data-theme="dark"] .step-num {
+  background: #334155;
+  color: #94a3b8;
+}
+[data-theme="dark"] .step.active .step-num {
+  background: var(--primary);
+  color: #0f172a;
+}
+[data-theme="dark"] .step:not(.active):hover .step-num {
+  background: #475569;
+}
+[data-theme="dark"] .form-error {
+  background: #451a1a;
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+[data-theme="dark"] .btn-register {
+  color: #0f172a;
+}
+[data-theme="dark"] .auth-tab {
+  color: var(--text-muted);
+}
+[data-theme="dark"] .auth-tab.active {
+  color: var(--text-main);
+}
+
+/* --- Кнопка переключения темы --- */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-white);
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+  flex-shrink: 0;
+}
+.theme-toggle:hover {
+  background: var(--sidebar-active);
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: rotate(15deg);
+}
+.theme-toggle .fa-moon,
+.theme-toggle .fa-sun {
+  transition: opacity 0.2s;
+}
+
+/* Убираем мерцание при загрузке: тема применяется до рендера */
+html[data-theme="dark"] {
+  color-scheme: dark;
 }

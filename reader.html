@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Онлайн-комиксы - Чтение</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">
+      <i class="fa-solid fa-book-open"></i>
+      Онлайн-комиксы
+    </a>
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Поиск комиксов, авторов...">
+    </div>
+    <button class="theme-toggle" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+      <i class="fa-solid fa-moon"></i>
+    </button>
+    <div class="auth-buttons" id="authButtons"></div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="index.html" class="nav-item">
+        <i class="fa-solid fa-house"></i> Главная
+      </a>
+      <a href="comics.html" class="nav-item">
+        <i class="fa-solid fa-book"></i> Комиксы
+      </a>
+      <a href="create.html" class="nav-item">
+        <i class="fa-solid fa-pen"></i> Создать историю
+      </a>
+      <a href="rules.html" class="nav-item">
+        <i class="fa-solid fa-file-lines"></i> Правила
+      </a>
+      <a href="profile.html" class="nav-item">
+        <i class="fa-solid fa-user"></i> Профиль
+      </a>
+    </aside>
+
+    <main>
+      <div id="readerLoading" style="text-align:center; padding:60px 20px; color: var(--text-muted);">
+        Загрузка...
+      </div>
+
+      <div id="readerNotFound" style="display:none; text-align:center; padding:60px 20px;">
+        <i class="fa-regular fa-face-frown" style="font-size:48px; color:var(--text-muted); opacity:0.5; margin-bottom:16px;"></i>
+        <h3 style="font-size:20px; margin-bottom:8px;">Комикс не найден</h3>
+        <p style="color:var(--text-muted); font-size:14px; margin-bottom:24px;">
+          Возможно, он был удалён или ссылка неверна.
+        </p>
+        <a href="comics.html" class="btn btn-primary">В каталог</a>
+      </div>
+
+      <div id="readerContent" style="display:none;">
+        <a href="comics.html" class="reader-back">
+          <i class="fa-solid fa-arrow-left"></i> Назад в каталог
+        </a>
+
+        <div class="reader-meta">
+          <div class="reader-cover" id="readerCover">
+            <i class="fa-regular fa-image"></i>
+          </div>
+          <div class="reader-info">
+            <h1 id="readerTitle" style="font-size:28px; margin-bottom:8px;">Название</h1>
+            <div class="reader-author" id="readerAuthor">Автор: —</div>
+            <div class="reader-genre" id="readerGenre">Жанр: —</div>
+            <div class="reader-stats">
+              <div class="stat-item"><i class="fa-regular fa-eye"></i> <span id="readerViews">0</span> просмотров</div>
+              <div class="stat-item"><i class="fa-regular fa-comment"></i> <span id="readerComments">0</span> комментариев</div>
+              <div class="stat-item"><i class="fa-regular fa-calendar"></i> <span id="readerDate">—</span></div>
+            </div>
+            <div class="reader-desc" id="readerDesc"></div>
+          </div>
+        </div>
+
+        <div class="reader-pages" id="readerPages"></div>
+
+        <div class="reader-end">
+          <i class="fa-solid fa-flag-checkered"></i>
+          <div>Конец комикса</div>
+          <a href="comics.html" class="btn btn-outline" style="margin-top:12px;">Вернуться в каталог</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // === ТЕМА ===
+    function initThemeToggle() {
+      const toggle = document.getElementById('themeToggle');
+      if (!toggle) return;
+      const icon = toggle.querySelector('i');
+
+      function updateIcon() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        toggle.title = isDark ? 'Включить светлую тему' : 'Включить тёмную тему';
+      }
+
+      updateIcon();
+
+      toggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        updateIcon();
+      });
+    }
+    initThemeToggle();
+
+    // === ШАПКА ===
+    function renderAuthButtons() {
+      const container = document.getElementById('authButtons');
+      if (!container) return;
+      const current = JSON.parse(localStorage.getItem('currentUser') || 'null');
+      if (current) {
+        const initials = current.name.slice(0, 1).toUpperCase();
+        container.innerHTML = `
+          <div class="user-menu">
+            <a href="profile.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-main);">
+              <div class="user-avatar">${initials}</div>
+              <span class="user-name">${current.name}</span>
+            </a>
+            <button class="btn-logout" onclick="logoutUser()">Выйти</button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <a href="auth.html" class="btn-login">Войти</a>
+          <a href="auth.html" class="btn-register">Регистрация</a>
+        `;
+      }
+    }
+    function logoutUser() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'index.html';
+    }
+    renderAuthButtons();
+
+    // === ЧИТАЛКА ===
+    const params = new URLSearchParams(window.location.search);
+    const comicId = params.get('id');
+
+    const loadingEl = document.getElementById('readerLoading');
+    const notFoundEl = document.getElementById('readerNotFound');
+    const contentEl = document.getElementById('readerContent');
+
+    function loadComic() {
+      if (!comicId) {
+        loadingEl.style.display = 'none';
+        notFoundEl.style.display = 'block';
+        return;
+      }
+
+      let comics = JSON.parse(localStorage.getItem('comics') || '[]');
+      const idx = comics.findIndex(c => c.id === comicId);
+
+      if (idx === -1) {
+        loadingEl.style.display = 'none';
+        notFoundEl.style.display = 'block';
+        return;
+      }
+
+      const comic = comics[idx];
+
+      // === СЧЁТЧИК ПРОСМОТРОВ (защита от F5 через sessionStorage) ===
+      const viewedRaw = sessionStorage.getItem('viewedComics');
+      const viewed = viewedRaw ? JSON.parse(viewedRaw) : [];
+      if (!viewed.includes(comicId)) {
+        comic.views = (comic.views || 0) + 1;
+        comics[idx] = comic;
+        localStorage.setItem('comics', JSON.stringify(comics));
+        viewed.push(comicId);
+        sessionStorage.setItem('viewedComics', JSON.stringify(viewed));
+      }
+
+      // === РЕНДЕР ===
+      document.title = `${comic.title} - Онлайн-комиксы`;
+
+      document.getElementById('readerTitle').textContent = comic.title;
+      document.getElementById('readerAuthor').textContent = `Автор: ${comic.author}`;
+      document.getElementById('readerGenre').textContent = `Жанр: ${comic.genre || '—'}`;
+      document.getElementById('readerViews').textContent = comic.views || 0;
+      document.getElementById('readerComments').textContent = comic.comments || 0;
+      document.getElementById('readerDate').textContent = comic.date || '—';
+      document.getElementById('readerDesc').textContent = comic.description || '';
+
+      const coverEl = document.getElementById('readerCover');
+      if (comic.cover) {
+        coverEl.innerHTML = `<img src="${comic.cover}" alt="${comic.title}" style="width:100%;height:100%;object-fit:cover;">`;
+      }
+
+      const pagesEl = document.getElementById('readerPages');
+      const pages = comic.pages || [];
+      if (pages.length === 0) {
+        pagesEl.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted);">
+          <i class="fa-regular fa-image" style="font-size:32px;opacity:0.4;"></i>
+          <p style="margin-top:8px;">Страницы не загружены</p>
+        </div>`;
+      } else {
+        pagesEl.innerHTML = pages.map((src, i) => `
+          <div class="reader-page">
+            <div class="reader-page-num">Стр. ${i + 1} из ${pages.length}</div>
+            <img src="${src}" alt="Страница ${i + 1}" loading="lazy">
+          </div>
+        `).join('');
+      }
+
+      loadingEl.style.display = 'none';
+      contentEl.style.display = 'block';
+    }
+
+    loadComic();
+  </script>
+
+</body>
+</html>

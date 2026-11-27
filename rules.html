@@ -7,6 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
 </head>
@@ -21,6 +29,9 @@
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" placeholder="Поиск комиксов, авторов...">
     </div>
+    <button class="theme-toggle" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+      <i class="fa-solid fa-moon"></i>
+    </button>
     <div class="auth-buttons" id="authButtons"></div>
   </header>
 
@@ -139,6 +150,31 @@
   </div>
 
   <script>
+    // === ТЕМА ===
+    function initThemeToggle() {
+      const toggle = document.getElementById('themeToggle');
+      if (!toggle) return;
+      const icon = toggle.querySelector('i');
+
+      function updateIcon() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        toggle.title = isDark ? 'Включить светлую тему' : 'Включить тёмную тему';
+      }
+
+      updateIcon();
+
+      toggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        updateIcon();
+      });
+    }
+    initThemeToggle();
+
+    // === ШАПКА ===
     function renderAuthButtons() {
       const container = document.getElementById('authButtons');
       if (!container) return;

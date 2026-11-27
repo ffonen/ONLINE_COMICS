@@ -7,6 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
 </head>
@@ -21,6 +29,9 @@
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" placeholder="Поиск комиксов, авторов...">
     </div>
+    <button class="theme-toggle" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+      <i class="fa-solid fa-moon"></i>
+    </button>
     <div class="auth-buttons" id="authButtons"></div>
   </header>
 
@@ -218,6 +229,30 @@
   </div>
 
   <script>
+    // === ТЕМА ===
+    function initThemeToggle() {
+      const toggle = document.getElementById('themeToggle');
+      if (!toggle) return;
+      const icon = toggle.querySelector('i');
+
+      function updateIcon() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        toggle.title = isDark ? 'Включить светлую тему' : 'Включить тёмную тему';
+      }
+
+      updateIcon();
+
+      toggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        updateIcon();
+      });
+    }
+    initThemeToggle();
+
     // === ШАПКА ===
     function renderAuthButtons() {
       const container = document.getElementById('authButtons');
@@ -291,6 +326,8 @@
     const addPageBtn = document.getElementById('addPageBtn');
     const pageInput = document.getElementById('pageInput');
     let pagesCount = 0;
+    let pagesData = [];
+    let coverData = '';
 
     // === ШАГИ ===
     function goToStep(step) {
@@ -367,6 +404,14 @@
       summaryGenre.textContent = genre;
     }
 
+    function renumberPages() {
+      const items = pagesGrid.querySelectorAll('.page-item:not(.add-page)');
+      items.forEach((el, i) => {
+        const num = el.querySelector('.page-number');
+        if (num) num.textContent = `Стр. ${i + 1}`;
+      });
+    }
+
     btnNext.addEventListener('click', () => {
       if (currentStep === 1 && !validateStep1()) return;
       if (currentStep === 2 && !validateStep2()) return;
@@ -415,7 +460,8 @@
         if (file) {
           const reader = new FileReader();
           reader.onload = (ev) => {
-            previewCover.innerHTML = `<img src="${ev.target.result}" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md);">`;
+            coverData = ev.target.result;
+            previewCover.innerHTML = `<img src="${coverData}" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md);">`;
             uploadCover.innerHTML = `<i class="fa-solid fa-check" style="color: #22c55e;"></i><div>Обложка загружена</div><div style="font-size: 12px; margin-top: 4px;">Нажмите, чтобы заменить</div>`;
           };
           reader.readAsDataURL(file);
@@ -435,6 +481,7 @@
         const reader = new FileReader();
         reader.onload = (ev) => {
           pagesCount++;
+          pagesData.push(ev.target.result);
           const pageEl = document.createElement('div');
           pageEl.className = 'page-item';
           pageEl.innerHTML = `
@@ -446,6 +493,8 @@
 
           pageEl.querySelector('.page-remove').addEventListener('click', (evt) => {
             evt.stopPropagation();
+            const idx = Array.from(pagesGrid.children).indexOf(pageEl);
+            pagesData.splice(idx, 1);
             pageEl.remove();
             pagesCount--;
             renumberPages();
@@ -459,67 +508,46 @@
       pageInput.value = '';
     });
 
-    function renumberPages() {
-      const pages = pagesGrid.querySelectorAll('.page-item:not(.add-page)');
-      pages.forEach((p, i) => {
-        p.querySelector('.page-number').textContent = `Стр. ${i + 1}`;
-      });
-      pagesCount = pages.length;
-    }
-
     // === ПУБЛИКАЦИЯ ===
     function publishComic() {
-      const confirm = document.getElementById('confirmRules');
-      if (!confirm.checked) {
-        alert('Пожалуйста, подтвердите согласие с правилами платформы');
+      const confirmRules = document.getElementById('confirmRules');
+      if (!confirmRules.checked) {
+        alert('Необходимо подтвердить, что контент не нарушает правила платформы');
         return;
       }
 
-      const pages = Array.from(pagesGrid.querySelectorAll('.page-item:not(.add-page)'))
-        .map(p => p.querySelector('img').src);
-
-      const coverImg = previewCover.querySelector('img');
-      const cover = coverImg ? coverImg.src : '';
-
-      const newComic = {
+      const comic = {
         id: 'comic_' + Date.now(),
         title: inputTitle.value.trim(),
-        author: displayAuthor,
-        genre: inputGenre.value,
         description: inputDesc.value.trim(),
-        cover: cover,
-        pages: pages,
+        genre: inputGenre.value,
+        author: displayAuthor,
+        cover: coverData,
+        pages: pagesData.slice(),
         views: 0,
         comments: 0,
         status: 'new',
-        date: new Date().toISOString().split('T')[0],
-        createdAt: Date.now()
+        date: new Date().toISOString().slice(0, 10)
       };
 
-      const saved = JSON.parse(localStorage.getItem('comics') || '[]');
-      saved.push(newComic);
-      localStorage.setItem('comics', JSON.stringify(saved));
+      const comics = JSON.parse(localStorage.getItem('comics') || '[]');
+      comics.push(comic);
+      localStorage.setItem('comics', JSON.stringify(comics));
 
-      // Очищаем форму и показываем успех
-      document.getElementById('createContent').innerHTML = '';
-
-      const main = document.querySelector('main');
-      const successHTML = `
-        <div class="publish-success" style="padding: 60px 20px; text-align: center;">
-          <i class="fa-solid fa-circle-check" style="font-size: 64px; color: #22c55e; margin-bottom: 16px;"></i>
-          <h3 style="font-size: 22px; margin-bottom: 8px;">История опубликована! 🎉</h3>
-          <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px;">Ваш комикс «${newComic.title}» теперь доступен читателям.</p>
-          <div style="display: flex; gap: 12px; justify-content: center;">
-            <a href="comics.html" class="btn btn-primary">К моим комиксам</a>
-            <a href="index.html" class="btn btn-outline">На главную</a>
+      // Показываем экран успеха
+      const createContent = document.getElementById('createContent');
+      createContent.innerHTML = `
+        <div class="publish-success">
+          <i class="fa-solid fa-circle-check"></i>
+          <h3>Комикс опубликован!</h3>
+          <p>Ваша история «${comic.title}» теперь доступна читателям.</p>
+          <div style="display:flex; gap:12px; justify-content:center;">
+            <a href="reader.html?id=${encodeURIComponent(comic.id)}" class="btn btn-primary">Читать</a>
+            <a href="profile.html" class="btn btn-outline">В профиль</a>
           </div>
         </div>
       `;
-      main.insertAdjacentHTML('beforeend', successHTML);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    goToStep(1);
   </script>
 
 </body>

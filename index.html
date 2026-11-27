@@ -7,6 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
 </head>
@@ -21,6 +29,9 @@
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" placeholder="Поиск комиксов, авторов...">
     </div>
+    <button class="theme-toggle" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+      <i class="fa-solid fa-moon"></i>
+    </button>
     <div class="auth-buttons" id="authButtons"></div>
   </header>
 
@@ -44,84 +55,48 @@
     </aside>
 
     <main>
+      <h2 style="font-size: 28px; margin-bottom: 24px;">Главная</h2>
+
       <div class="section-header">
         <h2>Популярные комиксы</h2>
-        <a href="comics.html" class="link-all">Смотреть все <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="comics.html" class="link-all">Смотреть все</a>
       </div>
 
-      <div class="grid-cards">
-        <div class="card">
-          <div class="card-img"><i class="fa-regular fa-image"></i></div>
-          <div class="card-body">
-            <h3>Путь героя</h3>
-            <div class="author">Автор: @user123</div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-img"><i class="fa-regular fa-image"></i></div>
-          <div class="card-body">
-            <h3>Последний рубеж</h3>
-            <div class="author">Автор: @komiksik</div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-img"><i class="fa-regular fa-image"></i></div>
-          <div class="card-body">
-            <h3>Новая эра</h3>
-            <div class="author">Автор: @alex_draw</div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-img"><i class="fa-regular fa-image"></i></div>
-          <div class="card-body">
-            <h3>Тени города</h3>
-            <div class="author">Автор: @night_artist</div>
-          </div>
-        </div>
+      <div class="grid-cards" id="popularGrid"></div>
+
+      <div class="section-header" style="margin-top: 32px;">
+        <h2>Последние обновления</h2>
       </div>
 
-      <div class="section-header">
-        <h2>Недавние обновления</h2>
-      </div>
-
-      <div class="update-list">
-        <div class="update-item">
-          <div class="update-thumb"><i class="fa-regular fa-image"></i></div>
-          <div class="update-info">
-            <h4>Долгожданное продолжение</h4>
-            <p>Автор: @user123</p>
-          </div>
-          <div class="update-date">Сегодня</div>
-        </div>
-        <div class="update-item">
-          <div class="update-thumb"><i class="fa-regular fa-image"></i></div>
-          <div class="update-info">
-            <h4>Новая глава</h4>
-            <p>Автор: @komiksik</p>
-          </div>
-          <div class="update-date">Вчера</div>
-        </div>
-        <div class="update-item">
-          <div class="update-thumb"><i class="fa-regular fa-image"></i></div>
-          <div class="update-info">
-            <h4>Эпизод 5</h4>
-            <p>Автор: @alex_draw</p>
-          </div>
-          <div class="update-date">2 дня назад</div>
-        </div>
-        <div class="update-item">
-          <div class="update-thumb"><i class="fa-regular fa-image"></i></div>
-          <div class="update-info">
-            <h4>Вопрос к автору</h4>
-            <p>Автор: @night_artist</p>
-          </div>
-          <div class="update-date">3 дня назад</div>
-        </div>
-      </div>
+      <div class="update-list" id="updatesList"></div>
     </main>
   </div>
 
   <script>
+    // === ТЕМА ===
+    function initThemeToggle() {
+      const toggle = document.getElementById('themeToggle');
+      if (!toggle) return;
+      const icon = toggle.querySelector('i');
+
+      function updateIcon() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        toggle.title = isDark ? 'Включить светлую тему' : 'Включить тёмную тему';
+      }
+
+      updateIcon();
+
+      toggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        updateIcon();
+      });
+    }
+    initThemeToggle();
+
     // === ШАПКА ===
     function renderAuthButtons() {
       const container = document.getElementById('authButtons');
@@ -151,33 +126,76 @@
     }
     renderAuthButtons();
 
-    // === НЕДАВНИЕ ОБНОВЛЕНИЯ ===
-    const saved = JSON.parse(localStorage.getItem('comics') || '[]');
-    const updateList = document.querySelector('.update-list');
-    const recent = [...saved].sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
+    // === ГЛАВНАЯ ===
+    function getAuthorHandle(name) {
+      return '@' + name.toLowerCase().replace(/\s+/g, '_');
+    }
 
-    recent.forEach(comic => {
-      const item = document.createElement('div');
-      item.className = 'update-item';
-      const thumbHTML = comic.cover
-        ? `<img src="${comic.cover}" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md);">`
-        : `<i class="fa-regular fa-image"></i>`;
-      const daysAgo = Math.floor((Date.now() - comic.createdAt) / (1000 * 60 * 60 * 24));
-      let dateLabel = 'Сегодня';
-      if (daysAgo === 1) dateLabel = 'Вчера';
-      else if (daysAgo > 1 && daysAgo < 5) dateLabel = `${daysAgo} дня назад`;
-      else if (daysAgo >= 5) dateLabel = `${daysAgo} дней назад`;
+    function loadHome() {
+      const saved = JSON.parse(localStorage.getItem('comics') || '[]');
+      const popularGrid = document.getElementById('popularGrid');
+      const updatesList = document.getElementById('updatesList');
 
-      item.innerHTML = `
-        <div class="update-thumb">${thumbHTML}</div>
-        <div class="update-info">
-          <h4>${comic.title}</h4>
-          <p>Автор: ${comic.author}</p>
-        </div>
-        <div class="update-date">${dateLabel}</div>
-      `;
-      updateList.insertBefore(item, updateList.firstChild);
-    });
+      const popular = [...saved].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 4);
+      const latest = [...saved].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 6);
+
+      if (popular.length === 0) {
+        popularGrid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--text-muted);">
+          <i class="fa-regular fa-face-smile" style="font-size:36px; opacity:0.5; margin-bottom:12px; display:block;"></i>
+          Пока нет комиксов. <a href="create.html" style="color:var(--primary);">Создайте первый!</a>
+        </div>`;
+      } else {
+        popularGrid.innerHTML = popular.map(comic => {
+          const coverHTML = comic.cover
+            ? `<img src="${comic.cover}" style="width:100%;height:100%;object-fit:cover;">`
+            : `<i class="fa-regular fa-image"></i>`;
+          return `
+            <div class="card card-clickable" data-read="${comic.id}">
+              <div class="card-img">${coverHTML}</div>
+              <div class="card-body">
+                <h3>${comic.title}</h3>
+                <div class="author">Автор: ${comic.author}</div>
+                <div class="desc">${comic.description}</div>
+                <div class="card-stats">
+                  <div class="stat-item"><i class="fa-regular fa-eye"></i> ${comic.views || 0}</div>
+                  <div class="stat-item"><i class="fa-regular fa-comment"></i> ${comic.comments || 0}</div>
+                  <div class="stat-item"><i class="fa-regular fa-calendar"></i> ${comic.date}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (latest.length === 0) {
+        updatesList.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);">Пока нет обновлений</div>`;
+      } else {
+        updatesList.innerHTML = latest.map(comic => {
+          const thumb = comic.cover
+            ? `<img src="${comic.cover}" style="width:100%;height:100%;object-fit:cover;">`
+            : `<i class="fa-regular fa-image"></i>`;
+          return `
+            <div class="update-item update-item-clickable" data-read="${comic.id}">
+              <div class="update-thumb">${thumb}</div>
+              <div class="update-info">
+                <h4>${comic.title}</h4>
+                <p>${comic.author} · ${comic.genre || '—'}</p>
+              </div>
+              <div class="update-date">${comic.date}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Переходы на читалку
+      document.querySelectorAll('[data-read]').forEach(el => {
+        el.addEventListener('click', () => {
+          window.location.href = `reader.html?id=${encodeURIComponent(el.dataset.read)}`;
+        });
+      });
+    }
+
+    loadHome();
   </script>
 
 </body>
